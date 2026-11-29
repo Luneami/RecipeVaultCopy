@@ -65,11 +65,6 @@ if (isset($_SESSION['email_address'])) {
 
         <h1 id="pageHeading" tabindex="-1">Search Recipes</h1>
 
-        <p class="prototype-note">
-            Class prototype: you are using the demo author account.
-            Recipes are saved only in this browser.
-        </p>
-
         <p id="statusMessage" role="status" aria-live="polite"></p>
 
 
@@ -79,61 +74,61 @@ if (isset($_SESSION['email_address'])) {
 
         <section id="recipeListSection">
 
-            <form id="searchForm" novalidate>
-                <label for="searchInput">Recipe name or ingredient</label>
+            <div class="search-box">
+                <form id="searchForm" novalidate>
+                    <label for="searchInput">Recipe name or ingredient</label>
 
-                <div class="search-controls">
-                    <input
-                        id="searchInput"
-                        type="search"
-                        placeholder="Try chicken, milk, or olive oil"
-                        aria-describedby="searchHelp searchError"
-                    >
+                    <div class="search-controls">
+                        <input
+                            id="searchInput"
+                            type="search" maxlength="120"
+                            placeholder="Try chicken, milk, or olive oil"
+                            aria-describedby="searchHelp searchError"
+                        >
 
-                    <button id="basicSearchButton" type="button">Search</button>
+                        <button id="basicSearchButton" type="submit">Search</button>
 
-                    <button
-                        id="showAllButton"
-                        type="button"
-                        class="secondary-button"
-                    >
-                        Show All
-                    </button>
-                </div>
-
-                <p id="searchHelp" class="help-text">
-                    Search using a full or partial recipe name, or a single ingredient.
-                </p>
-
-                <p id="searchError" class="error-message" role="alert"></p>
-            </form>
-
-            <button id="advancedSearchButton" type="button"
-                class="secondary-button" aria-expanded="false"
-                aria-controls="advancedSearchPanel">Advanced Search</button>
-
-            <section id="advancedSearchPanel" hidden aria-labelledby="advancedSearchHeading">
-                <h2 id="advancedSearchHeading">Search by Ingredients</h2>
-                <form id="advancedSearchForm" novalidate>
-                    <label for="advancedIngredients">Ingredients to include</label>
-                    <textarea id="advancedIngredients" rows="3" maxlength="1000"
-                        placeholder="chicken, lemon, olive oil"
-                        aria-describedby="advancedSearchHelp advancedSearchError" required></textarea>
-                    <p id="advancedSearchHelp" class="help-text">
-                        Separate ingredients with commas or new lines. Recipes must contain
-                        all ingredients. Matches ignore capitalization and allow partial names.
-                        Enter up to 20 ingredients, each up to 60 characters (1,000 characters total).
-                    </p>
-                    <p id="advancedSearchError" class="error-message" role="alert"></p>
-                    <div class="button-row">
-                        <button id="searchIngredientsButton" type="button">Search Ingredients</button>
-                        <button id="clearAdvancedSearchButton" type="button"
-                            class="secondary-button">Clear Search</button>
+                        <button
+                            id="showAllButton"
+                            type="button"
+                            class="secondary-button"
+                        >
+                            Show All
+                        </button>
                     </div>
-                </form>
-            </section>
 
-            <h2 id="resultsHeading">Available Recipes</h2>
+                    <p id="searchHelp" class="help-text">
+                        Enter part of a recipe name or one ingredient (up to 120 characters).
+                    </p>
+
+                    <p id="searchError" class="error-message" role="alert"></p>
+                </form>
+
+                <button id="advancedSearchButton" type="button"
+                    class="secondary-button" aria-expanded="false"
+                    aria-controls="advancedSearchPanel">Advanced Search by Ingredients</button>
+
+                <section id="advancedSearchPanel" hidden aria-labelledby="advancedSearchHeading">
+                    <h2 id="advancedSearchHeading">Search by Ingredients</h2>
+                    <form id="advancedSearchForm" novalidate>
+                        <label for="advancedIngredients">Ingredients to include</label>
+                        <textarea id="advancedIngredients" rows="3" maxlength="1000"
+                            placeholder="chicken, lemon, olive oil"
+                            aria-describedby="advancedSearchHelp advancedSearchError" required></textarea>
+                        <p id="advancedSearchHelp" class="help-text">
+                            Separate ingredients with commas or new lines. Recipes must contain
+                            all ingredients. Matches ignore capitalization and allow partial names.
+                            Enter up to 20 ingredients, each up to 60 characters (1,000 characters total).
+                        </p>
+                        <p id="advancedSearchError" class="error-message" role="alert"></p>
+                        <div class="button-row">
+                            <button id="searchIngredientsButton" type="submit">Search Ingredients</button>
+                            <button id="clearAdvancedSearchButton" type="button"
+                                class="secondary-button">Clear Search</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
 
             <fieldset class="recipe-filters">
                 <legend>Sort and filter recipes</legend>
@@ -168,9 +163,10 @@ if (isset($_SESSION['email_address'])) {
                     <button id="resetFiltersButton" type="button"
                         class="secondary-button">Reset Filters</button>
                 </div>
-                <p class="help-text">Applies to the current search. Reset Filters keeps your search; Show All clears both.</p>
+                <p class="help-text">Reset Filters keeps your search. Show All clears your search and filters.</p>
             </fieldset>
 
+            <h2 id="resultsHeading">Available Recipes</h2>
             <p id="recipeCount"></p>
 
             <div id="recipeCards" class="recipe-grid"></div>

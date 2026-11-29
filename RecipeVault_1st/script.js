@@ -962,64 +962,42 @@ function refreshRecipeFilters() {
     showStatus(recipeCount.textContent);
 }
 
+const recipeNameOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+
 function displayRecipes(searchTerm = "", ingredientTerms = []) {
     activeSearchTerm = searchTerm;
     activeIngredientTerms = [...ingredientTerms];
+    if (!Array.isArray(recipes)) {
+        recipeCount.textContent = "Loading recipes…";
+        return;
+    }
     recipeCards.replaceChildren();
 
-    const normalizedSearch = searchTerm.trim().toLowerCase();
-
+    const query = searchTerm.toLowerCase();
+    const visibility = visibilityFilter.value;
+    const servings = servingsFilter.value;
     const matchingRecipes = recipes.filter(function (recipe) {
-        const accessible = canViewRecipe(recipe);
-
-        const belongsInCollection =
-            !showingMyRecipes ||
-            recipe.authorId === CURRENT_AUTHOR;
-
-        const matchesName =
-            recipe.title.toLowerCase().includes(normalizedSearch);
-
-        // Search the ingredient list as well as the recipe name.
-        const matchesIngredient =
-            recipe.ingredients.some(function (ingredient) {
-                return ingredient.name.toLowerCase().includes(normalizedSearch);
-            });
-
-        // Literal string comparison only: no HTML, SQL, eval, or user-built regex.
-        const matchesSearch = ingredientTerms.length > 0
-            ? ingredientTerms.every(function (term) {
-                return recipe.ingredients.some(function (ingredient) {
-                    return ingredient.name.toLowerCase().includes(
-                        term.toLowerCase()
-                    );
-                });
-            })
-            : matchesName || matchesIngredient;
-
-        const matchesVisibility = visibilityFilter.value === "all" ||
-            recipe.visibility === visibilityFilter.value;
-
-        let matchesServings = true;
-        switch (servingsFilter.value) {
-            case "1-2":
-                matchesServings = recipe.servings >= 1 && recipe.servings <= 2;
-                break;
-            case "3-4":
-                matchesServings = recipe.servings >= 3 && recipe.servings <= 4;
-                break;
-            case "5-plus":
-                matchesServings = recipe.servings >= 5;
-                break;
+        if (!canViewRecipe(recipe) || (showingMyRecipes && recipe.authorId !== CURRENT_AUTHOR)) {
+            return false;
         }
-
-        return accessible && belongsInCollection && matchesSearch &&
-            matchesVisibility && matchesServings;
+        if (visibility !== "all" && recipe.visibility !== visibility) {
+            return false;
+        }
+        if ((servings === "1-2" && recipe.servings > 2) ||
+            (servings === "3-4" && (recipe.servings < 3 || recipe.servings > 4)) ||
+            (servings === "5-plus" && recipe.servings < 5)) {
+            return false;
+        }
+        if (ingredientTerms.length) {
+            const names = recipe.ingredients.map(ingredient => ingredient.name.toLowerCase());
+            return ingredientTerms.every(term => names.some(name => name.includes(term)));
+        }
+        return !query || recipe.title.toLowerCase().includes(query) ||
+            recipe.ingredients.some(ingredient => ingredient.name.toLowerCase().includes(query));
     });
 
-    // Sort the filtered copy, leaving the stored recipe order unchanged.
-    const compareNames = function (a, b) {
-        return a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true });
-    };
+    // Sorting the filtered copy preserves the original order for Reset Filters.
+    const compareNames = (a, b) => recipeNameOrder.compare(a.title, b.title);
     switch (recipeSort.value) {
         case "title-asc":
             matchingRecipes.sort(compareNames);
@@ -1050,7 +1028,7 @@ function displayRecipes(searchTerm = "", ingredientTerms = []) {
     }
 
     recipeCount.textContent =
-        matchingRecipes.length + " recipe(s) found.";
+        matchingRecipes.length + (matchingRecipes.length === 1 ? " recipe found." : " recipes found.");
 
     if (matchingRecipes.length === 0) {
         const emptyMessage = createTextElement(
@@ -1126,8 +1104,9 @@ function searchRecipes(event) {
 
     const searchTerm = searchInput.value.trim();
 
-    if (searchTerm === "") {
-        searchError.textContent = "Please enter a recipe name or an ingredient.";
+    if (!searchTerm || searchInput.value.length > 120) {
+        searchError.textContent = searchTerm ? "Enter no more than 120 characters." :
+            "Please enter a recipe name or an ingredient.";
         searchInput.setAttribute("aria-invalid", "true");
         searchInput.focus();
         return;
@@ -1828,14 +1807,6 @@ document.getElementById("clearAdvancedSearchButton").addEventListener("click", f
     advancedSearchButton.focus();
 });
 
-// Direct clicks also work in previews that disable native form submission.
-document.getElementById("basicSearchButton").addEventListener("click", searchRecipes);
-document.getElementById("searchIngredientsButton").addEventListener("click", searchByIngredients);
-searchInput.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") {
-        searchRecipes(event);
-    }
-});
 searchForm.addEventListener("submit", searchRecipes);
 
 recipeForm.addEventListener("submit", submitRecipeForm);
@@ -1850,7 +1821,10 @@ async function initializeProgram() {
     await checkAuthData();
     // Risk of causing a hang here, so this should be capped out.
     recipes = await loadRecipes().catch(loadRecipes);
-    displayRecipes();
+    displayRecipes(activeSearchTerm, activeIngredientTerms);
+    if (statusMessage.textContent === "Loading recipes…") {
+        showStatus(recipeCount.textContent);
+    }
     checkAuthTimer = setTimer(() => {needsCheckAuth = true;}, 60000 * 30);
 }
 
