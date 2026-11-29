@@ -1,13 +1,22 @@
 <?php
 
-const PDO_AUTHSERVER = 'mysql:dbname=RecipeVault;host=localhost';
-const PDO_AUTHUSER = 'serverauth';
-// This is set by the code in the auth-table.sql setup file.
-// Not stated for security reasons
-const PDO_AUTHPASS = 'FILL_ME_PLEASE';
+$dbhost = getenv('RV_DB_HOST') ?: 'localhost';
+$PDO_AUTHSERVER = "mysql:dbname=RecipeVault;host=$dbhost";
+$PDO_AUTHUSER = 'serverauth';
+
+$rv_serverauth_passfile = getenv('RV_SERVERAUTH_PASSFILE');
+$PDO_AUTHPASS = null;
+if (!$rv_serverauth_passfile) {
+    // This is set by the code in the auth-table.sql setup file.
+    // Not stated for security reasons
+    $PDO_AUTHPASS = 'FILL_ME_PLEASE';
+} else {
+    // We are reading it from a secrets file
+    $PDO_AUTHPASS = trim(file_get_contents($rv_serverauth_passfile));
+}
 
 try {
-    $auth_conn = new PDO(PDO_AUTHSERVER, PDO_AUTHUSER, PDO_AUTHPASS);
+    $auth_conn = new PDO($PDO_AUTHSERVER, $PDO_AUTHUSER, $PDO_AUTHPASS);
 } catch (PDOException $exc) {
     echo 'There was a problem connecting to Database: ' . $exc.getMessage();
 }
