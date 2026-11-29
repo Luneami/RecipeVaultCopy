@@ -447,3 +447,26 @@ footer {
 #advancedSearchHeading {
     margin-top: 0;
 }
+
+.search-box {
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid #cad4c8;
+    border-radius: 8px;
+    background: white;
+}
+
+.search-box label:first-child {
+    margin-top: 0;
+}
+
+.search-box .error-message:empty {
+    display: none;
+}
+
+#resultsHeading {
+    margin-bottom: 0;
+}
+
+#recipeCount {
+    margin-top: 4px;
+}
