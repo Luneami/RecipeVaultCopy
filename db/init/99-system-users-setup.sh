@@ -9,6 +9,8 @@ RV_SERVERAUTH_PASS=$(cat "${SECRETS_PATH}"/serverauth_pass)
 RV_SERVERRECIPE_PASS=$(cat "${SECRETS_PATH}"/serverrecipe_pass)
 RV_ROOT_PASS=$(cat "${SECRETS_PATH}"/root_pass)
 
+ls "${SECRETS_PATH}"
+
 mariadb \
   --protocol=socket \
   -u root \
@@ -17,9 +19,9 @@ mariadb \
 
 -- Set up auth user
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-login-dbconn.php
-create user serverauth@localhost identified by '${RV_SERVERAUTH_PASS}';
+create user serverauth@'%' identified by '${RV_SERVERAUTH_PASS}';
 
-grant select, update, insert, delete on RecipeVault.AuthTable to serverauth@localhost;
+grant select, update, insert, delete on RecipeVault.AuthTable to serverauth@'%';
 grant execute on procedure RecipeVault.add_user to serverauth@'%';
 grant execute on procedure RecipeVault.check_pass to serverauth@'%';
 grant execute on function RecipeVault.lookup_user to serverauth@'%';
@@ -27,7 +29,7 @@ grant execute on function RecipeVault.lookup_user to serverauth@'%';
 -- Set up lookup user
 
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-recipe-dbconn.php
-create user if not exists serverrecipe@localhost identified by '${RV_SERVERRECIPE_PASS}';
+create user if not exists serverrecipe@'%' identified by '${RV_SERVERRECIPE_PASS}';
 
 -- Allow viewing non-sensitive data about users present
 grant select (UserId, EmailAddr) on RecipeVault.AuthTable to serverrecipe@'%';
