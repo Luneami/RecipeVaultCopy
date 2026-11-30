@@ -1,0 +1,67 @@
+services:
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+
+    environment:
+      RV_DB_HOST: db
+      RV_DB_NAME: AuthTable
+
+      RV_SERVERAUTH_USER: serverauth
+      RV_SERVERAUTH_PASSFILE: /run/secrets/serverauth_pass
+
+      RV_SERVERRECIPE_USER: serverrecipe
+      RV_SERVERRECIPE_PASSFILE: /run/secrets/serverrecipe_pass
+
+    secrets:
+      - serverauth_pass
+      - serverrecipe_pass
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  db:
+    image: docker.io/library/mariadb:13.1.2
+
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/root_pass
+      MARIADB_DATABASE: RecipeVault
+
+    secrets:
+      - root_pass
+      - serverauth_pass
+      - serverrecipe_pass
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:
+
+secrets:
+  root_pass:
+    file: ./secrets/root_pass.txt
+
+  serverauth_pass:
+    file: ./secrets/serverauth_pass.txt
+
+  serverrecipe_pass:
+    file: ./secrets/serverrecipe_pass.txt

@@ -10,9 +10,9 @@ let CURRENT_AUTHOR = 1;
 const RECIPE_API = "api/";
 const URL_PARAMS = new URLSearchParams(location.search);
 
-let IS_ONLINE_MODE = false;
-if (URL_PARAMS.get("sync") == 1) {
-    IS_ONLINE_MODE = true;
+let IS_ONLINE_MODE = true;
+if (URL_PARAMS.get("sync") == 0) {
+    IS_ONLINE_MODE = false;
 }
 
 const STORAGE_KEY = "recipevault-readable-v1";
