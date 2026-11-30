@@ -8,6 +8,9 @@ RUN a2enmod rewrite headers
 COPY apache-conf/000-default.conf \
   /etc/apache2/sites-available/000-default.conf
 
+COPY apache-conf/php-prod.ini \
+  /usr/local/etc/php/conf.d/php-prod.ini
+
 WORKDIR /var/www/html
 
 # Initialize application source code
