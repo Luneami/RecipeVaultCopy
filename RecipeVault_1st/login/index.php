@@ -7,8 +7,16 @@
 //$password = $db->esc($_POST['password']);
 //$matching_users = $db->get_num_rows("SELECT 1 FROM `users` WHERE email_address='$email_address' AND password=crypt('$password', password) LIMIT 1");
 
+session_start();
+
+// Cross-site request forgery mitigation
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(
+        random_bytes(32)
+    );
+}
+
 if (isset($_POST['login'])) {
-    session_start();
     require("../private/do-login-dbconn.php");
 
     // Reference, used frequently
@@ -105,6 +113,11 @@ if (isset($_POST['login'])) {
       <p>
         <input type="submit" name="login" value="Login" />
       </p>
+      <!-- CSRF mitigation: Blocks cross-site request forgery -->
+      <input type="hidden" name="csrf_token" value="<?php
+        echo htmlspecialchars($_SESSION['csrf_token'],
+                              ENT_QUOTES,
+                              'UTF-8');?>" />
     </form>
     <?php
 if (isset($_POST['login'])) {
