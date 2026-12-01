@@ -4,6 +4,7 @@ import { unitMapToDisplay, unitDisplayList, unitMapToJson } from "../units.js";
 import { validateRecipeFormData } from "../validation.js";
 import { applyRecipeSave } from "../recipeService.js";
 import { commitRecipes } from "../store.js";
+import { AuthExpiredError } from "../api.js";
 
 let editingId = null;
 let ingredientCounter = 0;
@@ -167,6 +168,7 @@ export async function submitRecipeForm(event) {
     const updated = await applyRecipeSave(formData, editingId);
     commitRecipes(updated);          // throws if storage fails
   } catch (error) {
+    if (error instanceof AuthExpiredError) return;
     els.formError.textContent =
       "Your recipe could not be saved: " + error.message + " Your entries are still here.";
     els.formError.focus();

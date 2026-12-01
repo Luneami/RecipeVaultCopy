@@ -4,7 +4,10 @@ export class AuthExpiredError extends Error {}
 
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
-  if (response.status === 403) throw new AuthExpiredError(url);
+  if (response.status === 403) {
+    location.replace("login");
+    throw new AuthExpiredError(url);
+  }
   if (!response.ok) {
     const body = await response.text().catch(() => "");
     throw new Error(`${url} returned ${response.status}: ${body}`);

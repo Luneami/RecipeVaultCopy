@@ -56,7 +56,7 @@ document.querySelector('a[href="logout"]')?.addEventListener("click", () => {
 
 async function initializeProgram() {
   list.displayRecipes(); // shows "Loading recipes…" immediately
-  await checkAuthData();
+  if ((await checkAuthData()) === false) return;
 
   try {
     state.recipes = await loadRecipes();
