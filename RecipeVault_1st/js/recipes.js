@@ -16,10 +16,13 @@ export function applyRevision(recipe, data) {
   recipe.revision = data.revision;
 }
 
+const format = (n) => Math.round(n * 100) / 100;
+
 export function getIngredientString(ingredients) {
-  return ingredients.map((i) =>
-    i.count + " " + (i.unit ? unitMapToDisplay.get(i.unit) + " " : "") + i.name
-  ).join("\n");
+  return ingredients.map((i) => {
+    const unit = i.unit ? (unitMapToDisplay.get(i.unit) ?? i.unit) + " " : "";
+    return format(i.count) + " " + unit + i.name;
+  }).join("\n");
 }
 
 export const byId = (a, b) => a.id - b.id;

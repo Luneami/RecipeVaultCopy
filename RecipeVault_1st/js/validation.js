@@ -44,7 +44,7 @@ export function validateRecipeFormData(f) {
   if (!Number.isInteger(f.servings) || f.servings < 1 || f.servings > 1000)
     errors.push({ field: "servings", message: "Servings must be a whole number from 1 to 1000." });
   if (f.ingredients.length === 0 || !f.ingredients.every(isValidIngredient))
-    errors.push({ field: "ingredients", message: "Every ingredient needs a name and an amount above 0." });
+    errors.push({ field: "ingredients", message: "Every ingredient needs a name and a whole-number amount of at least 1." });
   if (f.instructions === "")
     errors.push({ field: "instructions", message: "Enter the instructions." });
   return errors;

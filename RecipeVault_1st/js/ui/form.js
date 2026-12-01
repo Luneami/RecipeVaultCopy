@@ -1,3 +1,4 @@
+import { IS_ONLINE_MODE } from "../config.js";
 import { els, showSection, showStatus } from "./dom.js";
 import { state } from "../state.js";
 import { unitMapToDisplay, unitDisplayList, unitMapToJson } from "../units.js";
@@ -163,10 +164,11 @@ export async function submitRecipeForm(event) {
   const errors = validateRecipeFormData(formData);
   if (errors.length) return showFormErrors(errors);
 
-  els.saveButton.disabled = true;   // prevents double submits during the await
+    els.saveButton.disabled = true;
+  let cached = true;
   try {
     const updated = await applyRecipeSave(formData, editingId);
-    commitRecipes(updated);          // throws if storage fails
+    cached = commitRecipes(updated);
   } catch (error) {
     if (error instanceof AuthExpiredError) return;
     els.formError.textContent =
@@ -181,6 +183,14 @@ export async function submitRecipeForm(event) {
   editingId = null;
   onFinished(wasEditing ? "Your recipe changes were saved."
                         : "Your recipe was added to your collection.");
+
+  if (!cached) {
+    showStatus(
+      IS_ONLINE_MODE
+        ? "Saved to the server, but this browser couldn't cache it. It will reload on your next visit."
+        : "Warning: this browser couldn't store your recipe. It will be lost when you reload."
+    );
+  }
 }
 
 export function cancelRecipeForm() {

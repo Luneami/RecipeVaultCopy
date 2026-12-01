@@ -5,20 +5,41 @@ import { loadFromServer, syncRecipes } from "./sync.js";
 import { makeSampleRecipes } from "./sampleData.js";
 
 export async function loadRecipes() {
-  const local = loadLocal(); // throws if corrupt; the caller handles that
+  let local;
+  try {
+    local = loadLocal();
+  } catch (error) {
+    console.error("Cached recipes are invalid, ignoring them.", error);
+    local = null;                 // corrupt cache: treat as empty
+  }
+
   if (local === null) {
     return IS_ONLINE_MODE ? loadFromServer() : makeSampleRecipes(state.currentAuthor);
   }
   if (!IS_ONLINE_MODE) return local;
-  const { recipes, changed } = await syncRecipes(local);
-  if (changed) saveLocal(recipes);
-  return recipes;
+
+  try {
+    const { recipes, changed } = await syncRecipes(local);
+    if (changed) {
+      try { saveLocal(recipes); } catch (e) { console.error(e); }
+    }
+    return recipes;
+  } catch (error) {
+    console.error("Sync failed, using cached recipes.", error);
+    return local;
+  }
 }
 
-/** Saves, then updates state. Throws if storage fails. */
+/** Updates state, then tries to cache. Returns false if the cache write failed. */
 export function commitRecipes(recipes) {
-  saveLocal(recipes);
   state.recipes = recipes;
+  try {
+    saveLocal(recipes);
+  } catch (error) {
+    console.error(error);
+    return false;     // caller can warn that this browser couldn't cache it
+  }
+  return true;
 }
 
 export function persistIfSaved() {

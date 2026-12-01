@@ -20,6 +20,10 @@ export const els = {
   historySection: $("revisionHistorySection"), history: $("revisionHistory"),
 };
 
+// Fails if an id in index.php is renamed
+const missing = Object.entries(els).filter(([, el]) => el === null).map(([k]) => k);
+if (missing.length) console.error("Missing elements in els:", missing);
+
 export const showStatus = (msg) => { els.statusMessage.textContent = msg; };
 
 export function showSection(section, heading) {
