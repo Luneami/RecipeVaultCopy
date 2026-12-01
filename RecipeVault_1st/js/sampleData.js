@@ -20,21 +20,21 @@ export function makeSampleRecipes(authorId) {
         revision: 1, 
         availRevisions: { 
             pub: [1],
-             priv: null 
-            }, 
+            priv: null 
+        }, 
         history: new Map(),
         },
 
         {
             id: 2,
-            authorId,
+            authorId: authorId + 1,
             title: "Tomato Basil Pasta",
             servings: 2,
             visibility: "public",
             ingredients: [
-                { name: "pasta", count: "200", unit: "g" },
-                { name: "tomatoes", count: "1", unit: null },
-                { name: "basil leaves", count: "6", unit: null }
+                { name: "pasta", count: 200, unit: "g" },
+                { name: "tomatoes", count: 1, unit: null },
+                { name: "basil leaves", count: 6, unit: null }
             ],
             instructions:
                 "Boil the pasta.\n" +
@@ -55,9 +55,9 @@ export function makeSampleRecipes(authorId) {
             servings: 4,
             visibility: "private",
             ingredients: [
-                { name: "flour", count: "1", unit: "cup" },
-                { name: "milk", count: "1", unit: "cup" },
-                { name: "egg", count: "1", unit: null }
+                { name: "flour", count: 1, unit: "cup" },
+                { name: "milk", count: 1, unit: "cup" },
+                { name: "egg", count: 1, unit: null }
             ],
             instructions:
                 "Mix the ingredients.\n" +
@@ -78,9 +78,9 @@ export function makeSampleRecipes(authorId) {
             servings: 4,
             visibility: "private",
             ingredients: [
-                { name: "lentils", count: "2", unit: "cup" },
-                { name: "vegetable stock", count: "2", unit: "cup" },
-                { name: "tomato paste", count: "1", unit: "tbsp" }
+                { name: "lentils", count: 2, unit: "cup" },
+                { name: "vegetable stock", count: 2, unit: "cup" },
+                { name: "tomato paste", count: 1, unit: "tbsp" }
             ],
             instructions:
                 "Brown tomato paste in a pot.\n" +

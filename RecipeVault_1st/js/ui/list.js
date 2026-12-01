@@ -29,16 +29,56 @@ export function displayRecipes(query = "", ingredientTerms = []) {
     els.sort.value
   );
 
-  // Heading + count: move your existing logic here unchanged.
-  // Empty state + cards: same, but createRecipeCard(recipe) below.
+  if (ingredientTerms.length > 0) {
+    els.resultsHeading.textContent = "Recipes containing all: " + ingredientTerms.join(", ");
+  } else if (query !== "") {
+    els.resultsHeading.textContent = 'Results for "' + query + '"';
+  } else if (view.onlyMine) {
+    els.resultsHeading.textContent = "Your Collection";
+  } else {
+    els.resultsHeading.textContent = "Available Recipes";
+  }
+
+  els.recipeCount.textContent =
+    matches.length + (matches.length === 1 ? " recipe found." : " recipes found.");
+
+  if (matches.length === 0) {
+    els.recipeCards.appendChild(createTextElement(
+      "p",
+      "No matching recipes were found. Try changing your search or resetting the filters.",
+      "empty-message"
+    ));
+    return;
+  }
+  
   matches.forEach((r) => els.recipeCards.appendChild(createRecipeCard(r)));
 }
 
 function createRecipeCard(recipe) {
-  // Move your existing function here, replacing:
-  //   openRecipeDetails(recipe.id)  ->  handlers.onView(recipe.id)
-  //   openRecipeForm(recipe.id)     ->  handlers.onEdit(recipe.id)
-  //   CURRENT_AUTHOR               ->  state.currentAuthor
+  const card = document.createElement("article");
+  card.className = "recipe-card";
+
+  const title = createTextElement("h3", recipe.title);
+  const visibility = createTextElement("p", "Visibility: " + recipe.visibility, "recipe-label");
+  const information = createTextElement(
+    "p",
+    recipe.servings + " servings | Revision " + recipe.revision
+  );
+
+  const viewButton = createTextElement("button", "View " + recipe.title);
+  viewButton.type = "button";
+  viewButton.addEventListener("click", () => handlers.onView(recipe.id));
+
+  card.append(title, visibility, information, viewButton);
+
+  if (recipe.authorId === state.currentAuthor) {
+    const editButton = createTextElement("button", "Edit " + recipe.title, "secondary-button");
+    editButton.type = "button";
+    editButton.addEventListener("click", () => handlers.onEdit(recipe.id));
+    card.appendChild(editButton);
+  }
+
+  return card; 
 }
 
 export function openRecipeList(onlyMine = false) {
@@ -52,10 +92,61 @@ export function openRecipeList(onlyMine = false) {
   displayRecipes();
 }
 
-export function resetAdvancedSearch() { /* move as-is */ }
-export function searchRecipes(event) { /* move as-is */ }
-export function searchByIngredients(event) { /* move as-is; uses parseIngredientSearch */ }
-export function resetRecipeFilters() { /* move as-is */ }
+export function resetAdvancedSearch() {
+  els.advIngredients.value = "";
+  els.advIngredients.removeAttribute("aria-invalid");
+  els.advError.textContent = "";
+  els.advPanel.hidden = true;
+  els.advButton.setAttribute("aria-expanded", "false");
+}
+
+export function resetRecipeFilters() {
+  els.sort.value = "default";
+  els.visibilityFilter.value = "all";
+  els.servingsFilter.value = "all";
+}
+
+export function searchRecipes(event) {
+  event.preventDefault();
+  const term = els.searchInput.value.trim();
+
+  if (!term || els.searchInput.value.length > 120) {
+    els.searchError.textContent = term
+      ? "Enter no more than 120 characters."
+      : "Please enter a recipe name or an ingredient.";
+    els.searchInput.setAttribute("aria-invalid", "true");
+    els.searchInput.focus();
+    return;
+  }
+
+  els.searchError.textContent = "";
+  els.searchInput.removeAttribute("aria-invalid");
+  resetAdvancedSearch();
+  displayRecipes(term);
+  showStatus(els.recipeCount.textContent);
+}
+
+export function searchByIngredients(event) {
+  event.preventDefault();
+  let terms;
+  try {
+    terms = parseIngredientSearch(els.advIngredients.value);
+  } catch (error) {
+    els.advError.textContent = error.message;
+    els.advIngredients.setAttribute("aria-invalid", "true");
+    els.advIngredients.focus();
+    return;
+  }
+
+  els.advError.textContent = "";
+  els.advIngredients.removeAttribute("aria-invalid");
+  els.searchInput.value = "";
+  els.searchError.textContent = "";
+  els.searchInput.removeAttribute("aria-invalid");
+  displayRecipes("", terms);
+  showStatus(els.recipeCount.textContent);
+}
+
 export function refreshRecipeFilters() {
   if (!Array.isArray(state.recipes)) return;
   displayRecipes(view.query, view.ingredientTerms);

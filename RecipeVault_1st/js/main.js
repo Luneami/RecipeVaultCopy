@@ -39,18 +39,24 @@ els.editButton.addEventListener("click", () => form.openRecipeForm(details.getSe
 document.querySelectorAll("#servingControls button").forEach((b) =>
   b.addEventListener("click", () => details.setServing(b)));
 
-els.advButton.addEventListener("click", () => { /* move as-is */ });
+els.advButton.addEventListener("click", () => {
+  const opening = els.advPanel.hidden;
+  els.advPanel.hidden = !opening;
+  els.advButton.setAttribute("aria-expanded", String(opening));
+  if (opening) els.advIngredients.focus();
+});
 els.advForm.addEventListener("submit", list.searchByIngredients);
 els.searchForm.addEventListener("submit", list.searchRecipes);
 els.form.addEventListener("submit", form.submitRecipeForm);
 
 // Clears private recipes on logout
-document.querySelector('a[href="logout"]').addEventListener("click", () => {
+document.querySelector('a[href="logout"]')?.addEventListener("click", () => {
   localStorage.clear();
 });
 
 async function initializeProgram() {
-  await checkAuthData();   // always: user-change detection protects cached private recipes
+  list.displayRecipes(); // shows "Loading recipes…" immediately
+  await checkAuthData();
 
   try {
     state.recipes = await loadRecipes();

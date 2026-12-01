@@ -1,7 +1,39 @@
 const nameOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 export function parseIngredientSearch(value) {
-  // Move your existing function body here unchanged.
+  // Bounds are checked in JavaScript as well as HTML. Validation improves
+  // input quality; safe DOM rendering is the actual XSS protection.
+  if (typeof value !== "string" || value.length > 1000) {
+    throw new Error("Enter no more than 1,000 characters.");
+  }
+
+  const terms = value.split(/[,\r\n]+/)
+    .map((term) => term.trim().replace(/\s+/g, " ").toLowerCase())
+    .filter((term) => term !== "");
+
+  if (terms.length === 0) {
+    throw new Error("Enter at least one ingredient.");
+  }
+  if (terms.length > 20) {
+    throw new Error("Enter no more than 20 ingredients.");
+  }
+  if (terms.some((term) => term.length > 60)) {
+    throw new Error("Each ingredient must be 60 characters or fewer.");
+  }
+
+  // Accept letters, numbers, spaces and common ingredient punctuation.
+  // Apostrophes remain valid (e.g. baker's yeast).
+  if (terms.some((term) =>
+    !/^[\p{L}\p{M}\p{N} '\u2019().%/\-]+$/u.test(term) ||
+    !/[\p{L}\p{N}]/u.test(term)
+  )) {
+    throw new Error(
+      "Use ingredient names with letters, numbers, spaces, or common punctuation " +
+      "(apostrophes, hyphens, parentheses, periods, % and /)."
+    );
+  }
+
+  return [...new Set(terms)];
 }
 
 export function filterRecipes(recipes, { currentAuthor, onlyMine, visibility, servings, query, ingredientTerms }) {
