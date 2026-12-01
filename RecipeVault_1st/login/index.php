@@ -74,6 +74,8 @@ if (isset($_POST['login'])) {
         header("HTTP/1.1 303 See Other");
         // Relative redirect: Parent directory
         header("Location: ..");
+        // Avoids returning the full webpage.
+        exit;
     }
 
 }

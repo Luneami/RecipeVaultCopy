@@ -15,6 +15,8 @@ if (isset($_SESSION['email_address'])) {
 //    $url = parse_url(
     header("HTTP/1.1 302 Found");
     header("Location: login");
+    // Avoids returning the full webpage.
+    exit;
 //    echo "<h2>You are not logged in.</h2>";
 }
 
