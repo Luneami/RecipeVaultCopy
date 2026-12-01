@@ -1556,7 +1556,9 @@ function addIngredientRow(ingredientId) {
         removalButton.className = "secondary-button";
         removalButton.type = "button";
         removalButton.innerHTML = "\u00D7";
-        removalButton.setAttribute("onclick", `removeIngredient(${ingredientId})`);
+        removalButton.addEventListener("click", function () {
+            removeIngredient(ingredientId);
+        });
         div.appendChild(removalButton);
     }
 
@@ -1743,6 +1745,17 @@ async function displayRevisionHistory(recipe) {
 /* ==================================================
    EVENT LISTENERS
 ================================================== */
+
+document.getElementById("addIngredientButton")
+    .addEventListener("click", addIngredient);
+
+
+document.querySelectorAll("#servingControls button").forEach(function (button) {
+    button.addEventListener("click", function () {
+        setServing(button);
+    });
+});
+
 
 document.getElementById("searchPageButton")
     .addEventListener("click", function () {
