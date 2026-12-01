@@ -1,0 +1,114 @@
+name: RecipeVault CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        run: node --check RecipeVault_1st/script.js
+
+      - name: Generate temporary database secrets
+        run: |
+          mkdir -p secrets
+          for name in root serverauth serverrecipe; do
+            openssl rand -hex 32 > "secrets/${name}_pass.txt"
+            chmod 644 "secrets/${name}_pass.txt"
+          done
+
+      - name: Build and start RecipeVault
+        run: docker compose up --build --wait --wait-timeout 180
+
+      - name: Check PHP syntax
+        run: |
+          docker compose exec -T web sh -c 'find /var/www/html -name "*.php" -type f -print0 | xargs -0 -r -n 1 php -l'
+
+      - name: Run automated integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8080
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cookies="$tmp/cookies.txt"
+
+          # Wait for Apache to accept HTTP requests.
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 \
+            --retry-connrefused "$base/login/" -o /dev/null
+
+          # Test 1: Unauthenticated users cannot retrieve recipes.
+          status=$(curl -sS -o "$tmp/denied.json" -w '%{http_code}' \
+            "$base/api/get-available-recipes/")
+          test "$status" = 403
+          jq -e '.sessionIsValid == false' "$tmp/denied.json" > /dev/null
+          echo 'PASS: Unauthenticated recipe access is denied.'
+
+          # Test 2: Log in using the disposable database's seeded test account.
+          curl -fsS -c "$cookies" "$base/login/" -o "$tmp/login.html"
+          token=$(python3 -c 'import re,sys; s=open(sys.argv[1]).read(); m=re.search(r"name=\"csrf_token\"\s+value=\"([^\"]+)\"",s); print(m.group(1) if m else "")' "$tmp/login.html")
+          test -n "$token"
+          status=$(curl -sS -b "$cookies" -c "$cookies" \
+            -o "$tmp/login-response.html" -w '%{http_code}' \
+            --data-urlencode 'email=johndoe@example.com' \
+            --data-urlencode 'password=Password01' \
+            --data-urlencode 'login=Login' \
+            --data-urlencode "csrf_token=$token" "$base/login/")
+          test "$status" = 303
+          curl -fsS -b "$cookies" -c "$cookies" \
+            "$base/api/get-authdata/" -o "$tmp/auth.json"
+          jq -e '.sessionIsValid == true and .email == "johndoe@example.com"' \
+            "$tmp/auth.json" > /dev/null
+          echo 'PASS: Login and authenticated session.'
+
+          # Test 3: Retrieve the seeded recipe collection.
+          curl -fsS -b "$cookies" -c "$cookies" \
+            "$base/api/get-available-recipes/" -o "$tmp/recipes.json"
+          jq -e '(.myRecipes | length) >= 2 and (.otherPublicRecipes | length) >= 1' \
+            "$tmp/recipes.json" > /dev/null
+          echo 'PASS: Recipe collection retrieved from MariaDB.'
+
+          # Test 4: Retrieve the seeded Lemon Chicken recipe and its ingredients.
+          curl -fsS -b "$cookies" -c "$cookies" \
+            "$base/api/get-recipe/?id=1&revid=1" -o "$tmp/recipe.json"
+          jq -e '.title == "Lemon Chicken" and .servings == 4 and
+            (.ingredients | any(.name == "chicken breasts"))' \
+            "$tmp/recipe.json" > /dev/null
+          echo 'PASS: Recipe details and ingredients retrieved.'
+
+          # Test 5: Log out and verify that recipe access is denied again.
+          curl -fsS -b "$cookies" -c "$cookies" "$base/logout/" -o /dev/null
+          status=$(curl -sS -b "$cookies" -c "$cookies" \
+            -o "$tmp/logout.json" -w '%{http_code}' \
+            "$base/api/get-available-recipes/")
+          test "$status" = 403
+          jq -e '.sessionIsValid == false' "$tmp/logout.json" > /dev/null
+          echo 'PASS: Logout removes access to protected recipes.'
+
+      - name: Show container status on failure
+        if: failure()
+        run: docker compose ps -a
+
+      - name: Clean up test environment
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans
+          rm -f secrets/root_pass.txt secrets/serverauth_pass.txt secrets/serverrecipe_pass.txt
