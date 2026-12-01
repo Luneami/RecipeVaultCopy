@@ -23,6 +23,7 @@ if (isset($_POST['login'])) {
         !hash_equals($_SESSION['csrf_token'] ?? '',
                      $_POST['csrf_token'])) {
         header("HTTP/1.1 403 Forbidden");
+        header("Content-Type: text/plain; charset=utf-8");
         exit('Invalid security token');
     }
 
