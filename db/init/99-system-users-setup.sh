@@ -29,7 +29,11 @@ grant execute on function RecipeVault.lookup_user to serverauth@'%';
 -- Set up lookup user
 
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-recipe-dbconn.php
-create user if not exists serverrecipe@'%' identified by '${RV_SERVERRECIPE_PASS}';
+create user if not exists serverrecipe@'%'
+identified by '${RV_SERVERRECIPE_PASS}';
+
+alter user serverrecipe@'%'
+identified by '${RV_SERVERRECIPE_PASS}';
 
 -- Allow viewing non-sensitive data about users present
 grant select (UserId, EmailAddr) on RecipeVault.AuthTable to serverrecipe@'%';

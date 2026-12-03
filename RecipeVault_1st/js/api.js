@@ -2,18 +2,26 @@ import { validateRecipeSubmission } from "./validation.js";
 
 export class AuthExpiredError extends Error {}
 
+
 async function fetchJson(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options,
+  });
+
   if (response.status === 403) {
-    location.replace("login");
+    location.replace("/login");
     throw new AuthExpiredError(url);
   }
+
   if (!response.ok) {
     const body = await response.text().catch(() => "");
     throw new Error(`${url} returned ${response.status}: ${body}`);
   }
+
   return response.json();
 }
+
 
 function postJson(url, data) {
   return fetchJson(url, {
