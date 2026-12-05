@@ -1439,6 +1439,17 @@ async function submitRecipeForm(event) {
             // We need to refetch this data because making a revision public
             // causes previous revisions to go public.
             recipeToUpdate.availRevisions = await getSrvRecipeRevisions(dataReturned.id);
+            // Make internal representation consistent with server
+            recipeToUpdate.history.forEach(function (rev, revId, histmap) {
+                if (recipeToUpdate.availRevisions.pub &&
+                    recipeToUpdate.availRevisions.pub.includes(revId)) {
+                    rev.visibility = "public";
+                }
+                if (recipeToUpdate.availRevisions.priv &&
+                    recipeToUpdate.availRevisions.priv.includes(revId)) {
+                    rev.visibility = "private";
+                }
+            });
         } else {
             recipeToUpdate.title = formData.title;
             recipeToUpdate.servings = formData.servings;
