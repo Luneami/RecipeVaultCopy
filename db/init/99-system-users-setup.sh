@@ -29,10 +29,11 @@ mariadb \
 -- Set up auth user
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-login-dbconn.php
 create user if not exists 'serverauth'@'%'
-identified by '${RV_SERVERAUTH_PASS}';
+    identified by '${RV_SERVERAUTH_PASS}';
 
 grant select, update, insert, delete
-on RecipeVault.AuthTable to 'serverauth'@'%';
+    on RecipeVault.AuthTable 
+    to 'serverauth'@'%';
 grant execute 
     on procedure RecipeVault.add_user
     to 'serverauth'@'%';
@@ -46,7 +47,7 @@ grant execute
 -- Set up lookup user
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-recipe-dbconn.php
 create user if not exists 'serverrecipe'@'%'
-identified by '${RV_SERVERRECIPE_PASS}';
+    identified by '${RV_SERVERRECIPE_PASS}';
 
 -- Allow viewing non-sensitive data about users present
 grant select (UserId, EmailAddr)
