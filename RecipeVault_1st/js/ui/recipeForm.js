@@ -170,11 +170,13 @@ export async function submitRecipeForm(event) {
     const updated = await applyRecipeSave(formData, editingId);
     cached = commitRecipes(updated);
   } catch (error) {
-    if (error instanceof AuthExpiredError) return;
-    els.formError.textContent =
-      "Your recipe could not be saved: " + error.message + " Your entries are still here.";
-    els.formError.focus();
-    return;
+    if (error instanceof AuthExpiredError) {
+      els.formError.textContent =
+        "Your session expired, so nothing was saved. Your entries are still here. " +
+        "Log in again using the notice above, then press Save.";
+      els.formError.focus();
+      return;
+    }
   } finally {
     els.saveButton.disabled = false;
   }
