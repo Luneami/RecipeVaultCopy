@@ -1,6 +1,5 @@
-import { IS_ONLINE_MODE } from "./config.js";
 import { state } from "./appState.js";
-import { checkAuthData } from "./session.js";
+import { checkAuthData, AuthExpiredError } from "./serverApi.js";
 import { loadRecipes } from "./recipeStore.js";
 import { makeSampleRecipes } from "./sampleRecipes.js";
 import { els, showStatus, showSessionExpired } from "./ui/pageElements.js";
@@ -59,20 +58,26 @@ document.querySelector('a[href="logout"]')?.addEventListener("click", () => {
 setAuthExpiredHandler(showSessionExpired);   // before initializeProgram() runs
 
 async function initializeProgram() {
-  list.displayRecipes(); // shows "Loading recipes…" immediately
-  if ((await checkAuthData()) === false) {
-    els.recipeCount.textContent = ""; // Clear stale loading text when startup stops
-    return;
-  }
+  list.displayRecipes();   // shows "Loading recipes…" immediately
+
   try {
+    await checkAuthData();
     state.recipes = await loadRecipes();
   } catch (error) {
+    if (error instanceof AuthExpiredError) {
+      els.recipeCount.textContent = "";
+      showSessionExpired();
+      return;
+    }
     console.error(error);
     showStatus("Saved recipes could not be loaded. Sample recipes are shown.");
     state.recipes = makeSampleRecipes(state.currentAuthor);
   }
+
   list.displayRecipes();
-  if (els.statusMessage.textContent === "" ) showStatus(els.recipeCount.textContent);
+  if (els.statusMessage.textContent === "") {
+    showStatus(els.recipeCount.textContent);
+  }
 }
 
 initializeProgram();

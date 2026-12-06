@@ -42,5 +42,14 @@ export function createTextElement(tag, text, className = "") {
 }
 
 export function showSessionExpired() {
-  els.sessionNotice.hidden = false;   // idempotent: several requests can fail at once
+  els.sessionNotice.hidden = false;   // safe to call repeatedly
+}
+
+export function createTextElement(tag, text, className = "") {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) {
+    el.className = className;
+  }
+  return el;
 }

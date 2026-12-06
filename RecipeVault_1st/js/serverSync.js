@@ -1,6 +1,8 @@
 import * as api from "./serverApi.js";
 import { state } from "./appState.js";
-import { snapshotRevision, applyRevision, byId } from "./recipeModel.js";
+import { snapshotRevision, applyRevision, byId } from "./revisionUpdateHelpers.js";
+
+const byId = (a, b) => a.id - b.id;
 
 const listAvailable = (avail) => [
   ...(avail?.myRecipes ?? []),
@@ -63,7 +65,10 @@ export async function backfillHistory(recipe) {
   const wanted = (recipe.availRevisions.pub ?? []).filter(
     (id) => id !== recipe.revision && !recipe.history.has(id)
   );
-  const results = await Promise.allSettled(wanted.map((id) => api.getRecipe(recipe.id, id)));
+  const results = await Promise.allSettled(
+    wanted.map((id) => api.getRecipe(recipe.id, id))
+  );
+
   let added = false;
   results.forEach((res, i) => {
     if (res.status === "fulfilled") {
@@ -71,5 +76,12 @@ export async function backfillHistory(recipe) {
       added = true;
     }
   });
+
+  const expired = results.find(
+    (res) => res.status === "rejected" && res.reason instanceof AuthExpiredError
+  );
+  if (expired) {
+    throw expired.reason;
+  }
   return added;
 }

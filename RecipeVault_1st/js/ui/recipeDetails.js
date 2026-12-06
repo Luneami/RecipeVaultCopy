@@ -1,9 +1,9 @@
 import { els, showSection, showStatus, createTextElement, showSessionExpired } from "./dom.js";
 import { state } from "../state.js";
 import { IS_ONLINE_MODE } from "../config.js";
-import { AuthExpiredError } from "../api.js";
-import { unitMapToDisplay } from "../units.js";
-import { backfillHistory } from "../sync.js";
+import { AuthExpiredError } from "../serverApi.js";
+import { unitMapToDisplay } from "../ingredientUnits.js";
+import { backfillHistory } from "../serverSync.js";
 import { persistIfSaved } from "../store.js";
 
 let selectedRecipeId = null;

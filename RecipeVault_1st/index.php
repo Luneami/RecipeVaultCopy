@@ -73,7 +73,8 @@ if (isset($_SESSION['email_address'])) {
             <p>
                 Your session has expired. Anything you typed is still on this page.
                 <a href="login" target="_blank" rel="noopener">Log in again</a>
-                (opens in a new tab), then come back and retry.
+                (opens in a new tab), then reload this page, or retry your save if
+                you were in the middle of editing.
             </p>
         </div>
 

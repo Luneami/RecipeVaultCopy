@@ -6,6 +6,7 @@ import { validateRecipeFormData } from "../recipeValidation.js";
 import { applyRecipeSave } from "../recipeSave.js";
 import { commitRecipes } from "../recipeStore.js";
 import { AuthExpiredError } from "../serverApi.js";
+import { showSessionExpired } from "./pageElements.js";
 
 let editingId = null;
 let ingredientCounter = 0;
@@ -162,21 +163,28 @@ export async function submitRecipeForm(event) {
   clearFormErrors();
 
   const errors = validateRecipeFormData(formData);
-  if (errors.length) return showFormErrors(errors);
+  if (errors.length > 0) {
+    showFormErrors(errors);
+    return;
+  }
 
-    els.saveButton.disabled = true;
+  els.saveButton.disabled = true;
   let cached = true;
   try {
     const updated = await applyRecipeSave(formData, editingId);
     cached = commitRecipes(updated);
   } catch (error) {
     if (error instanceof AuthExpiredError) {
+      showSessionExpired();
       els.formError.textContent =
         "Your session expired, so nothing was saved. Your entries are still here. " +
-        "Log in again using the notice above, then press Save.";
-      els.formError.focus();
-      return;
+        "Log in again using the notice at the top of the page, then press Save.";
+    } else {
+      els.formError.textContent =
+        "Your recipe could not be saved: " + error.message + " Your entries are still here.";
     }
+    els.formError.focus();
+    return;
   } finally {
     els.saveButton.disabled = false;
   }

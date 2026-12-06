@@ -1,5 +1,6 @@
 import { STORAGE_KEY, IS_ONLINE_MODE } from "./config.js";
 import { state } from "./appState.js";
+import { AuthExpiredError } from "./serverApi.js";
 import { isValidStoredRecipe } from "./recipeValidation.js";
 import { loadFromServer, syncRecipes } from "./serverSync.js";
 import { makeSampleRecipes } from "./sampleRecipes.js";
@@ -7,15 +8,17 @@ import { makeSampleRecipes } from "./sampleRecipes.js";
 /* ---------- Private: serialization ---------- */
 
 // JSON can't represent a Map, so `history` is stored as a plain object.
-function jsonRecipeReplacer(_k, v) {
-  return v instanceof Map ? Object.fromEntries(v) : v;
+function jsonRecipeReplacer(_key, value) {
+  return value instanceof Map ? Object.fromEntries(value) : value;
 }
 
-function jsonRecipeReviver(k, v) {
-  if (k === "history" && v && typeof v === "object") {
-    return new Map(Object.entries(v).map(([key, val]) => [Number(key), val]));
+function jsonRecipeReviver(key, value) {
+  if (key === "history" && value && typeof value === "object") {
+    return new Map(
+      Object.entries(value).map(([id, revision]) => [Number(id), revision])
+    );
   }
-  return v;
+  return value;
 }
 
 /* ---------- Private: local cache ---------- */
@@ -23,7 +26,9 @@ function jsonRecipeReviver(k, v) {
 /** Returns recipes, null if nothing is saved; throws if saved data is invalid. */
 function loadLocal() {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw === null) return null;
+  if (raw === null) {
+    return null;
+  }
   const parsed = JSON.parse(raw, jsonRecipeReviver);
   if (!Array.isArray(parsed) || !parsed.every(isValidStoredRecipe)) {
     throw new Error("Invalid saved recipe data.");
@@ -36,7 +41,9 @@ function saveLocal(recipes) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes, jsonRecipeReplacer));
 }
 
-const hasLocalData = () => localStorage.getItem(STORAGE_KEY) !== null;
+function hasLocalData() {
+  return localStorage.getItem(STORAGE_KEY) !== null;
+}
 
 /* ---------- Public API ---------- */
 
@@ -45,28 +52,40 @@ export function copyData(data) {
   return JSON.parse(JSON.stringify(data, jsonRecipeReplacer), jsonRecipeReviver);
 }
 
-/** Loads from the cache, the server, or sample data, depending on mode and availability. */
+/**
+ * Loads from the cache, the server, or sample data, depending on mode.
+ * Throws AuthExpiredError if the session has expired.
+ */
 export async function loadRecipes() {
   let local;
   try {
     local = loadLocal();
   } catch (error) {
     console.error("Cached recipes are invalid, ignoring them.", error);
-    local = null;                 // corrupt cache: treat as empty
+    local = null;
   }
 
   if (local === null) {
     return IS_ONLINE_MODE ? loadFromServer() : makeSampleRecipes(state.currentAuthor);
   }
-  if (!IS_ONLINE_MODE) return local;
+  if (!IS_ONLINE_MODE) {
+    return local;
+  }
 
   try {
     const { recipes, changed } = await syncRecipes(local);
     if (changed) {
-      try { saveLocal(recipes); } catch (e) { console.error(e); }
+      try {
+        saveLocal(recipes);
+      } catch (error) {
+        console.error(error);
+      }
     }
     return recipes;
   } catch (error) {
+    if (error instanceof AuthExpiredError) {
+      throw error;
+    }
     console.error("Sync failed, using cached recipes.", error);
     return local;
   }
@@ -86,5 +105,7 @@ export function commitRecipes(recipes) {
 
 /** Re-caches the current state, but only if a cache already exists. */
 export function persistIfSaved() {
-  if (hasLocalData()) saveLocal(state.recipes);
+  if (hasLocalData()) {
+    saveLocal(state.recipes);
+  }
 }
