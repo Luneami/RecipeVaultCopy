@@ -6,10 +6,13 @@ import { els, showStatus, showSessionExpired } from "./ui/pageElements.js";
 import * as list from "./ui/recipeList.js";
 import * as form from "./ui/recipeForm.js";
 import * as details from "./ui/recipeDetails.js";
-import { setAuthExpiredHandler } from "./serverApi.js";
 
 // Navigation lives here, so UI modules don't import each other.
-list.initList({ onView: details.openRecipeDetails, onEdit: form.openRecipeForm });
+list.initList({
+  onView: details.openRecipeDetails,
+  onEdit: form.openRecipeForm,
+});
+
 form.initForm({
   onFinished(message) {
     list.openRecipeList(true);
@@ -17,45 +20,61 @@ form.initForm({
   },
 });
 
-const on = (id, handler) => document.getElementById(id).addEventListener("click", handler);
+function onClick(id, handler) {
+  document.getElementById(id).addEventListener("click", handler);
+}
 
-on("searchPageButton", () => list.openRecipeList(false));
-on("myRecipesButton", () => list.openRecipeList(true));
-on("addRecipeButton", () => form.openRecipeForm());
-on("addIngredientButton", form.addIngredient);
-on("cancelButton", form.cancelRecipeForm);
-on("backButton", () => list.openRecipeList(list.isShowingMine()));
-on("showAllButton", () => { list.resetRecipeFilters(); list.openRecipeList(list.isShowingMine()); });
-on("resetFiltersButton", () => { list.resetRecipeFilters(); list.refreshRecipeFilters(); });
-on("clearAdvancedSearchButton", () => {
+onClick("searchPageButton", () => list.openRecipeList(false));
+onClick("myRecipesButton", () => list.openRecipeList(true));
+onClick("addRecipeButton", () => form.openRecipeForm());
+onClick("addIngredientButton", form.addIngredient);
+onClick("cancelButton", form.cancelRecipeForm);
+onClick("backButton", () => list.openRecipeList(list.isShowingMine()));
+
+onClick("showAllButton", () => {
+  list.resetRecipeFilters();
+  list.openRecipeList(list.isShowingMine());
+});
+
+onClick("resetFiltersButton", () => {
+  list.resetRecipeFilters();
+  list.refreshRecipeFilters();
+});
+
+onClick("clearAdvancedSearchButton", () => {
   list.openRecipeList(list.isShowingMine());
   els.advButton.focus();
 });
-els.editButton.addEventListener("click", () => form.openRecipeForm(details.getSelectedRecipeId()));
 
-[els.sort, els.visibilityFilter, els.servingsFilter]
-  .forEach((c) => c.addEventListener("change", list.refreshRecipeFilters));
+els.editButton.addEventListener("click", () => {
+  form.openRecipeForm(details.getSelectedRecipeId());
+});
 
-document.querySelectorAll("#servingControls button").forEach((b) =>
-  b.addEventListener("click", () => details.setServing(b))
-);
+[els.sort, els.visibilityFilter, els.servingsFilter].forEach((control) => {
+  control.addEventListener("change", list.refreshRecipeFilters);
+});
+
+document.querySelectorAll("#servingControls button").forEach((button) => {
+  button.addEventListener("click", () => details.setServing(button));
+});
 
 els.advButton.addEventListener("click", () => {
   const opening = els.advPanel.hidden;
   els.advPanel.hidden = !opening;
   els.advButton.setAttribute("aria-expanded", String(opening));
-  if (opening) els.advIngredients.focus();
+  if (opening) {
+    els.advIngredients.focus();
+  }
 });
+
 els.advForm.addEventListener("submit", list.searchByIngredients);
 els.searchForm.addEventListener("submit", list.searchRecipes);
 els.form.addEventListener("submit", form.submitRecipeForm);
 
-// Clears private recipes on logout
+// Clears cached (possibly private) recipes on logout.
 document.querySelector('a[href="logout"]')?.addEventListener("click", () => {
   localStorage.clear();
 });
-
-setAuthExpiredHandler(showSessionExpired);   // before initializeProgram() runs
 
 async function initializeProgram() {
   list.displayRecipes();   // shows "Loading recipes…" immediately
