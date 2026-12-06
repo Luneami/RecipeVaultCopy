@@ -11,6 +11,7 @@ export default defineConfig([
       "no-unused-vars": "warn",
       "no-useless-escape": "warn",
       "no-useless-assignment": "warn",
+      "no-extra-boolean-cast": "warn",
     },
     languageOptions: {
       globals: globals.browser
