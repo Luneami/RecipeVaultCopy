@@ -34,13 +34,6 @@ export function showSection(section, heading) {
   els.pageHeading.focus();
 }
 
-export function createTextElement(tag, text, className = "") {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  if (className) el.className = className;
-  return el;
-}
-
 export function showSessionExpired() {
   els.sessionNotice.hidden = false;   // safe to call repeatedly
 }
