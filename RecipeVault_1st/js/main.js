@@ -3,10 +3,11 @@ import { state } from "./appState.js";
 import { checkAuthData } from "./session.js";
 import { loadRecipes } from "./recipeStore.js";
 import { makeSampleRecipes } from "./sampleRecipes.js";
-import { els, showStatus } from "./ui/pageElements.js";
+import { els, showStatus, showSessionExpired } from "./ui/pageElements.js";
 import * as list from "./ui/recipeList.js";
 import * as form from "./ui/recipeForm.js";
 import * as details from "./ui/recipeDetails.js";
+import { setAuthExpiredHandler } from "./serverApi.js";
 
 // Navigation lives here, so UI modules don't import each other.
 list.initList({ onView: details.openRecipeDetails, onEdit: form.openRecipeForm });
@@ -55,10 +56,14 @@ document.querySelector('a[href="logout"]')?.addEventListener("click", () => {
   localStorage.clear();
 });
 
+setAuthExpiredHandler(showSessionExpired);   // before initializeProgram() runs
+
 async function initializeProgram() {
   list.displayRecipes(); // shows "Loading recipes…" immediately
-  if ((await checkAuthData()) === false) return;
-
+  if ((await checkAuthData()) === false) {
+    els.recipeCount.textContent = ""; // Clear stale loading text when startup stops
+    return;
+  }
   try {
     state.recipes = await loadRecipes();
   } catch (error) {
