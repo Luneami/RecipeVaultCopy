@@ -7,13 +7,13 @@ export async function checkAuthData() {
     const auth = await api.getAuthData();
     if (Number.isInteger(auth.uid)) state.currentAuthor = auth.uid;
 
-    const savedStr = localStorage.getItem(STORAGE_META_KEY);
-    const saved = savedStr ? JSON.parse(savedStr) : null;
-
     if (auth.sessionIsValid === false) {
-      location.replace("login");
+      api.reportAuthExpired();
       return false;
     }
+
+    const savedStr = localStorage.getItem(STORAGE_META_KEY);
+    const saved = savedStr ? JSON.parse(savedStr) : null;
     const userChanged = saved && (saved.uid ? auth.uid !== saved.uid : auth.email !== saved.email);
     if (userChanged) localStorage.clear();
     if (!saved || userChanged || !saved.uid) {
@@ -21,6 +21,7 @@ export async function checkAuthData() {
     }
     return true;
   } catch (error) {
+    if (error instanceof api.AuthExpiredError) return false;  // handler already ran
     console.log(error.message);
   }
 }
