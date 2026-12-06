@@ -40,3 +40,7 @@ export function createTextElement(tag, text, className = "") {
   if (className) el.className = className;
   return el;
 }
+
+export function showSessionExpired() {
+  els.sessionNotice.hidden = false;   // idempotent: several requests can fail at once
+}
