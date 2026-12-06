@@ -88,7 +88,3 @@ export function commitRecipes(recipes) {
 export function persistIfSaved() {
   if (hasLocalData()) saveLocal(state.recipes);
 }
-
-export function persistIfSaved() {
-  if (hasLocalData()) saveLocal(state.recipes);
-}
