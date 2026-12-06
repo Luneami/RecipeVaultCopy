@@ -1,6 +1,6 @@
-import * as api from "./api.js";
-import { state } from "./state.js";
-import { snapshotRevision, applyRevision, byId } from "./recipes.js";
+import * as api from "./serverApi.js";
+import { state } from "./appState.js";
+import { snapshotRevision, applyRevision, byId } from "./recipeModel.js";
 
 const listAvailable = (avail) => [
   ...(avail?.myRecipes ?? []),

@@ -1,8 +1,8 @@
 import { STORAGE_KEY, IS_ONLINE_MODE } from "./config.js";
-import { state } from "./state.js";
-import { isValidStoredRecipe } from "./validation.js";
-import { loadFromServer, syncRecipes } from "./sync.js";
-import { makeSampleRecipes } from "./sampleData.js";
+import { state } from "./appState.js";
+import { isValidStoredRecipe } from "./recipeValidation.js";
+import { loadFromServer, syncRecipes } from "./serverSync.js";
+import { makeSampleRecipes } from "./sampleRecipes.js";
 
 /* ---------- Private: serialization ---------- */
 

@@ -1,4 +1,4 @@
-import { unitMapToDisplay } from "./units.js";
+import { unitMapToDisplay } from "./ingredientUnits.js";
 
 export function snapshotRevision(r) {
   return {

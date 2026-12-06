@@ -1,6 +1,6 @@
-import { els, showSection, showStatus, createTextElement } from "./dom.js";
-import { state } from "../state.js";
-import { filterRecipes, sortRecipes, parseIngredientSearch } from "../search.js";
+import { els, showSection, showStatus, createTextElement } from "./pageElements.js";
+import { state } from "../appState.js";
+import { filterRecipes, sortRecipes, parseIngredientSearch } from "../recipeSearch.js";
 
 const view = { onlyMine: false, query: "", ingredientTerms: [] };
 let handlers = { onView() {}, onEdit() {} };

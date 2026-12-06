@@ -1,4 +1,4 @@
-import { validateRecipeSubmission } from "./validation.js";
+import { validateRecipeSubmission } from "./recipeValidation.js";
 
 export class AuthExpiredError extends Error {}
 

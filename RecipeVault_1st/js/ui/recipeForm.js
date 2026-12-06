@@ -1,11 +1,11 @@
 import { IS_ONLINE_MODE } from "../config.js";
-import { els, showSection, showStatus } from "./dom.js";
-import { state } from "../state.js";
-import { unitMapToDisplay, unitDisplayList, unitMapToJson } from "../units.js";
-import { validateRecipeFormData } from "../validation.js";
-import { applyRecipeSave } from "../recipeService.js";
-import { commitRecipes } from "../store.js";
-import { AuthExpiredError } from "../api.js";
+import { els, showSection, showStatus } from "./pageElements.js";
+import { state } from "../appState.js";
+import { unitMapToDisplay, unitDisplayList, unitMapToJson } from "../ingredientUnits.js";
+import { validateRecipeFormData } from "../recipeValidation.js";
+import { applyRecipeSave } from "../recipeSave.js";
+import { commitRecipes } from "../recipeStore.js";
+import { AuthExpiredError } from "../serverApi.js";
 
 let editingId = null;
 let ingredientCounter = 0;

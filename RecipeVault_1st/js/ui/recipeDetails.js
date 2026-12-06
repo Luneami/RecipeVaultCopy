@@ -1,9 +1,9 @@
-import { els, showSection, showStatus, createTextElement } from "./dom.js";
-import { state } from "../state.js";
+import { els, showSection, showStatus, createTextElement } from "./pageElements.js";
+import { state } from "../appState.js";
 import { IS_ONLINE_MODE } from "../config.js";
-import { getIngredientString } from "../recipes.js";
-import { backfillHistory } from "../sync.js";
-import { persistIfSaved } from "../store.js";
+import { getIngredientString } from "../recipeModel.js";
+import { backfillHistory } from "../serverSync.js";
+import { persistIfSaved } from "../recipeStore.js";
 
 let selectedRecipeId = null;
 

@@ -1,12 +1,12 @@
 import { IS_ONLINE_MODE } from "./config.js";
-import { state } from "./state.js";
-import { checkAuthData } from "./auth.js";
-import { loadRecipes } from "./store.js";
-import { makeSampleRecipes } from "./sampleData.js";
-import { els, showStatus } from "./ui/dom.js";
-import * as list from "./ui/list.js";
-import * as form from "./ui/form.js";
-import * as details from "./ui/details.js";
+import { state } from "./appState.js";
+import { checkAuthData } from "./session.js";
+import { loadRecipes } from "./recipeStore.js";
+import { makeSampleRecipes } from "./sampleRecipes.js";
+import { els, showStatus } from "./ui/pageElements.js";
+import * as list from "./ui/recipeList.js";
+import * as form from "./ui/recipeForm.js";
+import * as details from "./ui/recipeDetails.js";
 
 // Navigation lives here, so UI modules don't import each other.
 list.initList({ onView: details.openRecipeDetails, onEdit: form.openRecipeForm });

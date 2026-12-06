@@ -1,5 +1,5 @@
-import * as api from "./api.js";
-import { state } from "./state.js";
+import * as api from "./serverApi.js";
+import { state } from "./appState.js";
 import { STORAGE_META_KEY } from "./config.js";
 
 export async function checkAuthData() {
