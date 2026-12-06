@@ -1,4 +1,4 @@
-import { els, showSection, showStatus, createTextElement, showSessionExpired } from "./dom.js";
+import { els, showSection, showStatus, createTextElement, showSessionExpired } from "./pageElements.js";
 import { state } from "../appState.js";
 import { IS_ONLINE_MODE } from "../config.js";
 import { AuthExpiredError } from "../serverApi.js";
