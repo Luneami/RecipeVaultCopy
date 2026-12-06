@@ -1,2 +1,5 @@
 .DS_Store
 secrets/*.txt
+RecipeVault_1st/js/node_modules
+node_modules
+package-lock.json

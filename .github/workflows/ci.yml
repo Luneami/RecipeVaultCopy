@@ -27,6 +27,9 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check RecipeVault_1st/script.js
 
+      - name: Run eslint
+        run: npm install && npx eslint
+
       - name: Generate temporary database secrets
         run: |
           mkdir -p secrets
