@@ -2,8 +2,12 @@ import { unitMapToDisplay } from "./units.js";
 
 export function snapshotRevision(r) {
   return {
-    title: r.title, servings: r.servings, ingredients: r.ingredients,
-    instructions: r.instructions, visibility: r.visibility, revision: r.revision,
+    title: r.title,
+    servings: r.servings,
+    ingredients: r.ingredients,
+    instructions: r.instructions,
+    visibility: r.visibility,
+    revision: r.revision
   };
 }
 
