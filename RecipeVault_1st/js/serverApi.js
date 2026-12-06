@@ -1,4 +1,4 @@
-import { state } from "./state.js";
+import { state } from "./appState.js";
 import { STORAGE_META_KEY } from "./config.js";
 import { validateRecipeSubmission } from "./recipeValidation.js";
 
