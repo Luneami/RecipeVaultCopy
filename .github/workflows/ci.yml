@@ -39,6 +39,9 @@ jobs:
       - name: Run eslint
         run: npm install && npx eslint
 
+      - name: Run eslint
+        run: npm install && npx eslint
+
       - name: Generate temporary database secrets
         run: |
           mkdir -p secrets
