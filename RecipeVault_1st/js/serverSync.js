@@ -1,6 +1,6 @@
-import * as api from "./serverApi.js";
 import { state } from "./appState.js";
 import { snapshotRevision, applyRevision, syncHistoryVisibility } from "./revisionUpdateHelpers.js";
+import { AuthExpiredError } from "./serverApi.js"
 
 const byId = (a, b) => a.id - b.id;
 
