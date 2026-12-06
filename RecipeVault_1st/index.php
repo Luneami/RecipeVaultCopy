@@ -69,6 +69,14 @@ if (isset($_SESSION['email_address'])) {
 
         <p id="statusMessage" role="status" aria-live="polite"></p>
 
+        <div id="sessionNotice" class="error-message" role="alert" hidden>
+            <p>
+                Your session has expired. Anything you typed is still on this page.
+                <a href="login" target="_blank" rel="noopener">Log in again</a>
+                (opens in a new tab), then come back and retry.
+            </p>
+        </div>
+
 
         <!-- ==================================================
              SEARCH AND RECIPE LIST
