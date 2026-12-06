@@ -28,50 +28,70 @@ mariadb \
 
 -- Set up auth user
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-login-dbconn.php
-CREATE USER IF NOT EXISTS 'serverauth'@'%'
-IDENTIFIED BY '${RV_SERVERAUTH_PASS}';
-ALTER USER 'serverauth'@'%'
-IDENTIFIED BY '${RV_SERVERAUTH_PASS}';
+create user if not exists 'serverauth'@'%'
+identified by '${RV_SERVERAUTH_PASS}';
 
-GRANT SELECT, UPDATE, INSERT, DELETE
-ON RecipeVault.AuthTable TO 'serverauth'@'%';
-GRANT EXECUTE ON PROCEDURE RecipeVault.add_user
-TO 'serverauth'@'%';
-GRANT EXECUTE ON PROCEDURE RecipeVault.check_pass
-TO 'serverauth'@'%';
-GRANT EXECUTE ON FUNCTION RecipeVault.lookup_user
-TO 'serverauth'@'%';
+grant select, update, insert, delete
+on RecipeVault.AuthTable to 'serverauth'@'%';
+grant execute 
+    on procedure RecipeVault.add_user
+    to 'serverauth'@'%';
+grant execute 
+    on procedure RecipeVault.check_pass
+    to 'serverauth'@'%';
+grant execute 
+    on function RecipeVault.lookup_user
+    to 'serverauth'@'%';
 
 -- Set up lookup user
 -- Note: Please fill in the password (where it says FILL_ME_PLEASE), and use it for authentication in private/do-recipe-dbconn.php
-CREATE USER IF NOT EXISTS 'serverrecipe'@'%'
-IDENTIFIED BY '${RV_SERVERRECIPE_PASS}';
-ALTER USER 'serverrecipe'@'%'
-IDENTIFIED BY '${RV_SERVERRECIPE_PASS}';
+create user if not exists 'serverrecipe'@'%'
+identified by '${RV_SERVERRECIPE_PASS}';
 
 -- Allow viewing non-sensitive data about users present
-GRANT SELECT (UserId, EmailAddr)
-ON RecipeVault.AuthTable TO 'serverrecipe'@'%';
+grant select (UserId, EmailAddr)
+    on RecipeVault.AuthTable 
+    to 'serverrecipe'@'%';
 -- Recipes, RecipeData, Ingredients, RecipeIngredients
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON RecipeVault.Recipes TO 'serverrecipe'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON RecipeVault.RecipeData TO 'serverrecipe'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON RecipeVault.Ingredients TO 'serverrecipe'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON RecipeVault.RecipeIngredients TO 'serverrecipe'@'%';
+grant select, insert, update, delete
+    on RecipeVault.Recipes 
+    to 'serverrecipe'@'%';
+grant select, insert, update, delete
+    on RecipeVault.RecipeData 
+    to 'serverrecipe'@'%';
+grant select, insert, update, delete
+    on RecipeVault.Ingredients 
+    to 'serverrecipe'@'%';
+grant select, insert, update, delete
+    on RecipeVault.RecipeIngredients 
+    to 'serverrecipe'@'%';
 -- Allows using the functions and procedures
-GRANT EXECUTE ON FUNCTION RecipeVault.recipe_new_revision
-TO 'serverrecipe'@'%';
-GRANT EXECUTE ON FUNCTION RecipeVault.recipe_latest_revision
-TO 'serverrecipe'@'%';
-GRANT EXECUTE ON FUNCTION RecipeVault.ingredient_id
-TO 'serverrecipe'@'%';
-GRANT EXECUTE ON FUNCTION RecipeVault.lookup_user
-TO 'serverrecipe'@'%';
-GRANT EXECUTE ON PROCEDURE RecipeVault.build_recipe_json
-TO 'serverrecipe'@'%';
+grant execute 
+    on function RecipeVault.recipe_new_revision
+    to 'serverrecipe'@'%';
+grant execute  
+    on function RecipeVault.recipe_latest_revision
+    to 'serverrecipe'@'%';
+grant execute 
+    on function RecipeVault.ingredient_id
+    to 'serverrecipe'@'%';
+grant execute 
+    on function RecipeVault.lookup_user
+    to 'serverrecipe'@'%';
+grant execute 
+    on procedure RecipeVault.build_recipe_json
+    to 'serverrecipe'@'%';
+
+EOF
+
+# Get exit status from `mariadb`
+mariadb_status=$?
+if [ $mariadb_status = 0 ]; then
+  echo "Database initialized successfully."
+else
+  echo "Database initialization failed with error code $mariadb_status"
+  exit $mariadb_status
+fi
 
 EOF
 
