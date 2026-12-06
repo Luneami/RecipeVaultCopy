@@ -18,6 +18,7 @@ export const els = {
   detailsSummary: $("recipeDetailsSummary"), detailsIngredients: $("recipeDetailsIngredients"),
   detailsInstructions: $("recipeDetailsInstructions"), editButton: $("editRecipeButton"),
   historySection: $("revisionHistorySection"), history: $("revisionHistory"),
+  sessionNotice: $("sessionNotice"),
 };
 
 // Fails if an id in index.php is renamed
