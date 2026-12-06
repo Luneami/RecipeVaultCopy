@@ -797,7 +797,7 @@ async function srvGetMissingRecipes(savedRecipes) {
     const recipesToFetch = await srvGetMissingRecipeIds(savedRecipes);
     recipesToFetch.forEach(function (recDescObj, k, s) {
         // We need to download the items for these given objects.
-        console.log(`srvGetMissingRecipes: Downloading recipe ${recId}`);
+        console.log(`srvGetMissingRecipes: Downloading recipe ${recDescObj.id}`);
         dlTracker.push(fillRecipe(recDescObj, k, s));
     });
     // Don't return until we are finished.
