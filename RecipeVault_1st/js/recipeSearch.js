@@ -24,7 +24,7 @@ export function parseIngredientSearch(value) {
   // Accept letters, numbers, spaces and common ingredient punctuation.
   // Apostrophes remain valid (e.g. baker's yeast).
   if (terms.some((term) =>
-    !/^[\p{L}\p{M}\p{N} '\u2019().%/\-]+$/u.test(term) ||
+    !/^[\p{L}\p{M}\p{N} '\u2019().%/-]+$/u.test(term) ||
     !/[\p{L}\p{N}]/u.test(term)
   )) {
     throw new Error(
