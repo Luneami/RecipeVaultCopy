@@ -37,7 +37,8 @@ els.editButton.addEventListener("click", () => form.openRecipeForm(details.getSe
   .forEach((c) => c.addEventListener("change", list.refreshRecipeFilters));
 
 document.querySelectorAll("#servingControls button").forEach((b) =>
-  b.addEventListener("click", () => details.setServing(b)));
+  b.addEventListener("click", () => details.setServing(b))
+);
 
 els.advButton.addEventListener("click", () => {
   const opening = els.advPanel.hidden;
