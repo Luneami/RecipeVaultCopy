@@ -1,17 +1,19 @@
-import { IS_ONLINE_MODE } from "../config.js";
-import { els, showSection, showStatus } from "./pageElements.js";
+import { els, showSection, showStatus, showSessionExpired } from "./pageElements.js";
 import { state } from "../appState.js";
+import { IS_ONLINE_MODE } from "../config.js";
+import { AuthExpiredError } from "../serverApi.js";
 import { unitMapToDisplay, unitDisplayList, unitMapToJson } from "../ingredientUnits.js";
 import { validateRecipeFormData } from "../recipeValidation.js";
 import { applyRecipeSave } from "../recipeSave.js";
 import { commitRecipes } from "../recipeStore.js";
-import { AuthExpiredError } from "../serverApi.js";
-import { showSessionExpired } from "./pageElements.js";
 
 let editingId = null;
 let ingredientCounter = 0;
 let onFinished = () => {};
-export const initForm = ({ onFinished: f }) => { onFinished = f; };
+
+export function initForm({ onFinished: finishedCallback }) {
+  onFinished = finishedCallback;
+}
 
 const fieldFor = {
   title: els.title,
@@ -92,7 +94,9 @@ function populateIngredientRows(ingredients) {
 
 function clearFormErrors() {
   els.formError.textContent = "";
-  Object.values(fieldFor).forEach((f) => f.removeAttribute("aria-invalid"));
+  Object.values(fieldFor).forEach((field) => {
+    field.removeAttribute("aria-invalid");
+  });
 }
 
 export function openRecipeForm(recipeId = null) {
@@ -123,9 +127,10 @@ export function openRecipeForm(recipeId = null) {
     populateIngredientRows(recipe.ingredients);
     els.instructions.value = recipe.instructions;
     els.saveButton.textContent = "Save Changes";
-    els.revisionMessage.textContent = recipe.visibility === "public"
-      ? "Saving creates a new revision and preserves the previous published revision."
-      : "Saving updates your private recipe.";
+    els.revisionMessage.textContent =
+      recipe.visibility === "public"
+        ? "Saving creates a new revision and preserves the previous published revision."
+        : "Saving updates your private recipe.";
     showSection(els.formSection, "Edit a Recipe");
   }
 
@@ -150,10 +155,14 @@ export function getRecipeFormData() {
 }
 
 function showFormErrors(errors) {
-  errors.forEach((e) => fieldFor[e.field].setAttribute("aria-invalid", "true"));
-  els.formError.textContent = errors.map((e) => e.message).join(" ");
+  errors.forEach((error) => {
+    fieldFor[error.field].setAttribute("aria-invalid", "true");
+  });
+  els.formError.textContent = errors.map((error) => error.message).join(" ");
+
   const first = fieldFor[errors[0].field];
-  (first.querySelector?.("input") ?? first).focus();
+  const focusTarget = first.querySelector("input") ?? first;
+  focusTarget.focus();
 }
 
 export async function submitRecipeForm(event) {
@@ -168,8 +177,8 @@ export async function submitRecipeForm(event) {
     return;
   }
 
-  els.saveButton.disabled = true;
-  let cached = true;
+  els.saveButton.disabled = true;   // prevents double submits during the await
+  let cached;
   try {
     const updated = await applyRecipeSave(formData, editingId);
     cached = commitRecipes(updated);
@@ -191,9 +200,13 @@ export async function submitRecipeForm(event) {
 
   const wasEditing = editingId !== null;
   editingId = null;
-  onFinished(wasEditing ? "Your recipe changes were saved."
-                        : "Your recipe was added to your collection.");
+  onFinished(
+    wasEditing
+      ? "Your recipe changes were saved."
+      : "Your recipe was added to your collection."
+  );
 
+  // onFinished sets the status itself, so this warning has to come after it.
   if (!cached) {
     showStatus(
       IS_ONLINE_MODE
