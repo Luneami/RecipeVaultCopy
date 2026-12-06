@@ -195,6 +195,7 @@ if (isset($_SESSION["email_address"])) {
     $recipe_mark_latest_public = 'update Recipes set LatestPublishedRevisionId = ? where RecipeId = ?;';
     # Only used if we are making the recipe public.
     $recipe_mark_toplevel_public = 'update Recipes set IsPublic = true where RecipeId = ?;';
+    $recipe_get_avail_revisions = 'select RecipeRevisionId from RecipeData where RecipeId = ?;';
 
     try {
         // Part 1: Get the User ID for checking permissions.
@@ -308,7 +309,10 @@ if (isset($_SESSION["email_address"])) {
         // Part 6: Build the JSON.
         $recipe_bjson_stmt = $recipe_conn->prepare($recipe_build_json);
         $recipe_bjson_stmt->bindParam(1, $recipe_id);
-        $recipe_bjson_stmt->bindParam(2, $recipe_rid);
+        // This statement may be reused later, we use this to select a
+        // revision to regenerate JSON for.
+        $recipe_bjson_rid = $recipe_rid;
+        $recipe_bjson_stmt->bindParam(2, $recipe_bjson_rid);
         $recipe_bjson_status = $recipe_bjson_stmt->execute();
         if (!$recipe_bjson_status) {
             // We failed to build the JSON
@@ -349,6 +353,25 @@ if (isset($_SESSION["email_address"])) {
                     $recipe_creation_success = false;
                     $whyFailed[] = "Failed to mark recipe as public";
                     goto FailedCreationShortcut;
+                }
+                // We need to rebuild the JSON for all revisions to mark them as public.
+                $recipe_avail_rev_stmt = $recipe_conn->prepare($recipe_get_avail_revisions);
+                $recipe_avail_rev_stmt->bindParam(1, $recipe_id);
+                $recipe_avail_rev_status = $recipe_avail_rev_stmt->execute();
+                if (!$recipe_avail_rev_status) {
+                    $recipe_creation_success = false;
+                    $whyFailed[] = "Failed to fetch available revisions to regenerate JSON";
+                    goto FailedCreationShortcut;
+                }
+                foreach ($recipe_avail_rev_stmt->fetchAll() as $prow) {
+                    $recipe_bjson_rid = $prow["RecipeRevisionId"];
+                    $recipe_bjson_status = $recipe_bjson_stmt->execute();
+                    if (!$recipe_bjson_status) {
+                        // We failed to build the JSON
+                        $recipe_creation_success = false;
+                        $whyFailed[] = "Failed to rebuild recipe JSON for rev. $recipe_bjson_rid";
+                        goto FailedCreationShortcut;
+                    }
                 }
             }
         }

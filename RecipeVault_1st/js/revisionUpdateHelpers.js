@@ -19,3 +19,20 @@ export function applyRevision(recipe, data) {
   recipe.instructions = data.instructions;
   recipe.revision = data.revision;
 }
+
+/**
+ * Makes the visibility of cached history entries match the server's lists.
+ * Making a revision public also makes earlier revisions public, so the
+ * cached copies can go stale after an update.
+ */
+export function syncHistoryVisibility(recipe) {
+  const { pub, priv } = recipe.availRevisions;
+  recipe.history.forEach((revision, revisionId) => {
+    if (pub && pub.includes(revisionId)) {
+      revision.visibility = "public";
+    }
+    if (priv && priv.includes(revisionId)) {
+      revision.visibility = "private";
+    }
+  });
+}

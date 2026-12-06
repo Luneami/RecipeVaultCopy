@@ -2,7 +2,7 @@ import * as api from "./serverApi.js";
 import { IS_ONLINE_MODE } from "./config.js";
 import { state } from "./appState.js";
 import { copyData } from "./recipeStore.js";
-import { snapshotRevision, applyRevision } from "./revisionUpdateHelpers.js";
+import { snapshotRevision, applyRevision, syncHistoryVisibility } from "./revisionUpdateHelpers.js";
 
 /** Returns the new recipe list. Never mutates state.recipes; throws on failure. */
 export async function applyRecipeSave(formData, editingId) {
@@ -21,6 +21,7 @@ export async function applyRecipeSave(formData, editingId) {
       recipe.history.set(previous.revision, previous);
       applyRevision(recipe, returned);
       recipe.availRevisions = availRevisions;
+      syncHistoryVisibility(recipe);
     } else {
       recipe.history.set(previous.revision, previous);
       applyRevision(recipe, { ...formData, revision: recipe.revision + 1 });

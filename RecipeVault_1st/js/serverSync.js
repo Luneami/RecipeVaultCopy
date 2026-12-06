@@ -1,6 +1,6 @@
 import * as api from "./serverApi.js";
 import { state } from "./appState.js";
-import { snapshotRevision, applyRevision, byId } from "./revisionUpdateHelpers.js";
+import { snapshotRevision, applyRevision, byId, syncHistoryVisibility } from "./revisionUpdateHelpers.js";
 
 const byId = (a, b) => a.id - b.id;
 
@@ -35,6 +35,7 @@ async function updateToLatest(recipe) {
   recipe.history.set(recipe.revision, snapshotRevision(recipe));
   applyRevision(recipe, latest);
   recipe.availRevisions = availRevisions;
+  syncHistoryVisibility;
 }
 
 /** Later runs: add new recipes, pull newer revisions. Returns { recipes, changed }. */
